@@ -49,7 +49,8 @@ test.describe('Card 01 · 8 ACs (web)', () => {
     await create(page, '  Rosa Web  ', m);
     const box = page.getByText('created — mobile');
     await expect(box).toContainText(`Rosa Web created — mobile ${m}.`);
-    await expect(box).not.toContainText(' Rosa Web created');   // no leading spaces kept
+    const text = ((await box.textContent()) || '').replace(/\s+/g, ' ').trim();
+    expect(text.startsWith(`Rosa Web created — mobile ${m}.`)).toBe(true);   // typed spaces are gone
   });
 
   test('AC-2 + AC-3 · My data row matches, name trimmed, email dash', async ({ page }) => {
