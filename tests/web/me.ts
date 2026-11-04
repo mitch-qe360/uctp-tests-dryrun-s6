@@ -1,8 +1,8 @@
 // Who you are on UCTP. Change these two lines, nothing else.
-// ME   = the name-tag in the top bar of the site ("You are: Ana-4821" -> 'Ana-4821').
+// ME   = the name-tag in the top bar of the site ("You are: Ana-4821" -> 'Dryrun-8645').
 // CARD = your Story Card number, two digits ('01' to '20').
-export const ME = 'Ana-4821';
-export const CARD = '01';
+export const ME = 'Dryrun-8645';
+export const CARD = '07';
 
 // Unique data for every run, so you never clash with yourself or a classmate.
 // Your card number is inside each value, so two cards never make the same one.

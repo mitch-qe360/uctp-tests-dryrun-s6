@@ -1,0 +1,231 @@
+{
+ "format": "qe360-mindmap",
+ "version": 1,
+ "title": "Card 07 web test charter",
+ "settings": {
+  "rollupMode": "percentage",
+  "leafOnlyRollup": true,
+  "enableStatusPropagation": true,
+  "statusDefinitions": [
+   {
+    "id": "st_notstarted",
+    "label": "Heading",
+    "color": "transparent",
+    "countsAsComplete": false,
+    "triggersFailureCascade": false
+   },
+   {
+    "id": "st_api",
+    "label": "API test",
+    "color": "#10B981",
+    "countsAsComplete": true,
+    "triggersFailureCascade": false
+   },
+   {
+    "id": "st_ui",
+    "label": "UI journey",
+    "color": "#38BDF8",
+    "countsAsComplete": true,
+    "triggersFailureCascade": false
+   },
+   {
+    "id": "st_idea",
+    "label": "API idea (later)",
+    "color": "#EAB308",
+    "countsAsComplete": false,
+    "triggersFailureCascade": false
+   },
+   {
+    "id": "st_manual",
+    "label": "Manual",
+    "color": "#94A3B8",
+    "countsAsComplete": false,
+    "triggersFailureCascade": false
+   }
+  ],
+  "severityOrder": [
+   "st_manual",
+   "st_idea",
+   "st_ui",
+   "st_api",
+   "st_notstarted"
+  ]
+ },
+ "root": {
+  "id": "n16",
+  "text": "Card 07 · TRN-04 · Create my teller and OR booklets (web)",
+  "note": "",
+  "collapsed": false,
+  "statusId": null,
+  "highlight": null,
+  "children": [
+   {
+    "id": "n1",
+    "text": "Story: As a cashier, I want my own teller with my own Official Receipt booklets, so that my receipts never use another teller's numbers.\nAC-1 result box \"Teller <8 chars> created. AF 51 booklet: <start>–<end> · AF 56 booklet: <start>–<end>\"; AC-2 end = start + 49; AC-3 numbers from server; AC-4 new booklets after all given out; AC-5 button \"Open POS as this teller\"; AC-6 broken name: no teller, \"2-100 characters\" under Display name",
+    "note": "",
+    "collapsed": false,
+    "statusId": null,
+    "highlight": null,
+    "children": []
+   },
+   {
+    "id": "n9",
+    "text": "Training setup › section 4: create my teller",
+    "note": "",
+    "collapsed": false,
+    "statusId": null,
+    "highlight": null,
+    "children": [
+     {
+      "id": "n3",
+      "text": "Upon page load",
+      "note": "",
+      "collapsed": false,
+      "statusId": null,
+      "highlight": null,
+      "children": [
+       {
+        "id": "n2",
+        "text": "W1 · Core + · section 4 opens with its field\nSteps: Home › Create my data › scroll to \"4 — Create my teller\"\n→ On screen: heading \"4 — Create my teller\"; Display name text box empty; button \"Create my teller\"",
+        "note": "",
+        "collapsed": false,
+        "statusId": "st_ui",
+        "highlight": null,
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": "n6",
+      "text": "Element validations",
+      "note": "",
+      "collapsed": false,
+      "statusId": null,
+      "highlight": null,
+      "children": [
+       {
+        "id": "n4",
+        "text": "W2 · Numbers − · Display name 1 character\nSteps: Display name \"A\" › Create my teller\n→ On screen: under Display name: \"2-100 characters\"; no \"Teller … created.\" box",
+        "note": "",
+        "collapsed": false,
+        "statusId": "st_ui",
+        "highlight": null,
+        "children": []
+       },
+       {
+        "id": "n4b",
+        "text": "W3 · Syntax − · Display name only spaces\nSteps: Display name \"   \" (3 spaces) › Create my teller\n→ On screen: under Display name: \"2-100 characters\"; no \"Teller … created.\" box",
+        "note": "",
+        "collapsed": false,
+        "statusId": "st_ui",
+        "highlight": null,
+        "children": []
+       },
+       {
+        "id": "n5",
+        "text": "Display name 101 characters, 100 characters, digits only: API test (Session 5)",
+        "note": "",
+        "collapsed": false,
+        "statusId": "st_api",
+        "highlight": null,
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": "n8",
+      "text": "Functional validations",
+      "note": "",
+      "collapsed": false,
+      "statusId": null,
+      "highlight": null,
+      "children": [
+       {
+        "id": "n7",
+        "text": "W4 · Core + · create my teller\nSteps: Display name \"Dryrun Teller\" › Create my teller\n→ On screen: box \"Teller <8 characters> created. AF 51 booklet: <start>–<end> · AF 56 booklet: <start>–<end>\"; each end = start + 49; button \"Open POS as this teller\"",
+        "note": "",
+        "collapsed": false,
+        "statusId": "st_ui",
+        "highlight": null,
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "n11",
+    "text": "My data › My tellers",
+    "note": "",
+    "collapsed": false,
+    "statusId": null,
+    "highlight": null,
+    "children": [
+     {
+      "id": "n10",
+      "text": "W5 · Core + · my teller is the first row\nSteps: after W4, top bar › My data › heading \"My tellers\"\n→ On screen: first row \"Dryrun Teller\" | AF 51 range | AF 56 range from the W4 box | \"Open POS as this teller\"",
+      "note": "",
+      "collapsed": false,
+      "statusId": "st_ui",
+      "highlight": null,
+      "children": []
+     }
+    ]
+   },
+   {
+    "id": "n17",
+    "text": "API only: full teller_id, block-status consumed 0 remaining 50, another X-User-ID sees []",
+    "note": "",
+    "collapsed": false,
+    "statusId": "st_api",
+    "highlight": null,
+    "children": []
+   },
+   {
+    "id": "n12",
+    "text": "Manual: two tellers never share numbers (needs two tellers one after the other; a classmate may take numbers in between)",
+    "note": "",
+    "collapsed": false,
+    "statusId": "st_manual",
+    "highlight": null,
+    "children": []
+   },
+   {
+    "id": "n18",
+    "text": "Open question: AF 51 and AF 56 booklets of one teller carry the same numbers. Intended?",
+    "note": "",
+    "collapsed": false,
+    "statusId": "st_manual",
+    "highlight": null,
+    "children": []
+   },
+   {
+    "id": "n13",
+    "text": "Risk: two cashiers print the same OR number: the city cannot prove which payment a receipt belongs to",
+    "note": "",
+    "collapsed": false,
+    "statusId": null,
+    "highlight": null,
+    "children": []
+   },
+   {
+    "id": "n14",
+    "text": "Coverage: section 4 and My tellers only. Not covered: POS, used-up booklet (50 receipts)",
+    "note": "",
+    "collapsed": false,
+    "statusId": null,
+    "highlight": null,
+    "children": []
+   },
+   {
+    "id": "n15",
+    "text": "Timeframe: 25 minutes",
+    "note": "",
+    "collapsed": false,
+    "statusId": null,
+    "highlight": null,
+    "children": []
+   }
+  ]
+ }
+}
