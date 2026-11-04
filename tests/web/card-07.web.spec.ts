@@ -57,7 +57,7 @@ test('W4 · Core + · create my teller', async ({ page }) => {
 
   const box = createdBox(page);
   await expect(box).toContainText(/AF 56 booklet: \d+–\d+/);   // wait until the numbers are filled in
-  const text = (await box.textContent()) ?? '';
+  const text = ((await box.textContent()) ?? '').replace(/\s+/g, ' ');
   // ASK: Are the booklet numbers plain digits (no commas, no leading zeros)? I assume digits only.
   const m = text.match(/AF 51 booklet: (\d+)–(\d+) · AF 56 booklet: (\d+)–(\d+)/);
   expect(m, `box text was: ${text}`).not.toBeNull();
@@ -75,7 +75,7 @@ test('W5 · Core + · my teller is the first row', async ({ page }) => {
   await createTeller(page, 'Dryrun Teller');
   const box = createdBox(page);
   await expect(box).toContainText(/AF 56 booklet: \d+–\d+/);   // wait until the numbers are filled in
-  const text = (await box.textContent()) ?? '';
+  const text = ((await box.textContent()) ?? '').replace(/\s+/g, ' ');
   const m = text.match(/AF 51 booklet: (\d+)–(\d+) · AF 56 booklet: (\d+)–(\d+)/);
   expect(m, `box text was: ${text}`).not.toBeNull();
   const [, s51, e51, s56, e56] = m!;
