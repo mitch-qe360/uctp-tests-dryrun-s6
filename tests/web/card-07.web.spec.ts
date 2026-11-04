@@ -22,7 +22,7 @@ async function openSection4(page: Page) {
   await expect(heading).toBeVisible();
 }
 
-const createdBox = (page: Page) => page.getByText(/^Teller \S{8} created\./);
+const createdBox = (page: Page) => page.locator('#teller-result');   // the result box has no role or label
 
 async function createTeller(page: Page, displayName: string) {
   await page.getByLabel('Display name', { exact: true }).fill(displayName);
