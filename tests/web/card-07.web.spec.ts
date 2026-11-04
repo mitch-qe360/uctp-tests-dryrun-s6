@@ -25,14 +25,14 @@ async function openSection4(page: Page) {
 const createdBox = (page: Page) => page.getByText(/^Teller \S{8} created\./);
 
 async function createTeller(page: Page, displayName: string) {
-  await page.getByLabel('Display name').fill(displayName);
+  await page.getByLabel('Display name', { exact: true }).fill(displayName);
   await page.getByRole('button', { name: 'Create my teller' }).click();
 }
 
 test('W1 · Core + · section 4 opens with its field', async ({ page }) => {
   await openSection4(page);
   await expect(page.getByRole('heading', { name: '4 — Create my teller' })).toBeVisible();
-  await expect(page.getByLabel('Display name')).toHaveValue('');
+  await expect(page.getByLabel('Display name', { exact: true })).toHaveValue('');
   await expect(page.getByRole('button', { name: 'Create my teller' })).toBeVisible();
 });
 
@@ -85,7 +85,7 @@ test('W5 · Core + · my teller is the first row', async ({ page }) => {
 
   // ASK: Is the list a table with a header row? I assume row 0 is the header, so the first teller row is row 1.
   // ASK: How does a row show a range: "start–end" like in the W4 box? I assume the same format.
-  const firstRow = page.getByRole('row').nth(1);
+  const firstRow = page.getByRole('heading', { name: 'My tellers' }).locator('xpath=following::table[1]').getByRole('row').nth(1);
   await expect(firstRow).toContainText('Dryrun Teller');
   await expect(firstRow).toContainText(`${s51}–${e51}`);
   await expect(firstRow).toContainText(`${s56}–${e56}`);
