@@ -97,8 +97,8 @@ const err = (r, field, msg) => r.status === 422 && r.body?.detail?.[field] === m
     check(cid, `Mobile: ${label}`, `422 ${MOBILE_MSG}`, r, err(r, 'mobile', MOBILE_MSG));
   }
   const p8 = newMobile();
-  const a8 = await api('POST', P, { full_name: 'Rosa Plus', mobile: '+639' + p8.slice(3) });
-  check('AC-8h', 'Mobile: +639 form accepted, saved as 09', `201 mobile 09${p8.slice(3)}`, a8, ok201(a8) && a8.body.mobile === '09' + p8.slice(3));
+  const a8 = await api('POST', P, { full_name: 'Rosa Plus', mobile: '+63' + p8.slice(1) });
+  check('AC-8h', 'Mobile: +639 form accepted, saved as 09', `201 mobile ${p8}`, a8, ok201(a8) && a8.body.mobile === p8);
 
   // AC-7 privacy
   const bl = await api('GET', P, undefined, B);
