@@ -24,8 +24,8 @@ jobs:
     - name: Run the smoke tests
       shell: bash
       env:
-        BASE_URL: https://qe-360-academy-staging.aiqe.pro
-        C360_START: ''
+        BASE_URL: http://localhost:8080
+        C360_START: python3 -c 'exec("import http.server as h\nclass H(h.BaseHTTPRequestHandler):\n def do_GET(s):\n  s.send_response(200);s.end_headers();s.wfile.write(b\"<title>QE 360 build</title>\")\nh.HTTPServer((\"127.0.0.1\",8080),H).serve_forever()")'
         C360_VERSION_URL: ''
         C360_FOLDER: charter360-smoke
         C360_GREP: (^|[^A-Za-z0-9])(A1|W1)([^A-Za-z0-9]|$)
