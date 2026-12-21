@@ -1,0 +1,5 @@
+{
+  "name": "c360-smoke",
+  "private": true,
+  "devDependencies": {"@playwright/test": "^1.49.0"}
+}

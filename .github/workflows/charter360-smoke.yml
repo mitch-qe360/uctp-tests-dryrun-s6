@@ -1,0 +1,124 @@
+# Written by Charter360 (QE 360). Change it there and push again: the deploy gate stops when this file is edited here.
+name: Charter360 smoke tests
+'on':
+  workflow_call: {}
+permissions:
+  contents: read
+jobs:
+  tests:
+    name: Smoke tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    concurrency:
+      group: charter360-smoke-staging
+      cancel-in-progress: false
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+    - name: Run the smoke tests
+      shell: bash
+      env:
+        BASE_URL: https://qe-360-academy-staging.aiqe.pro
+        C360_START: ''
+        C360_VERSION_URL: ''
+        C360_FOLDER: charter360-smoke
+        C360_GREP: (^|[^A-Za-z0-9])(A1|W1)([^A-Za-z0-9]|$)
+      run: |
+        set -euo pipefail
+        root="${GITHUB_WORKSPACE:-$CI_PROJECT_DIR}"
+        sha="${GITHUB_SHA:-$CI_COMMIT_SHA}"
+        out="$root/c360-out"
+        rm -rf "$out"          # never an older run's results, or ones committed to the repo
+        mkdir -p "$out"
+        # Is the commit being deployed the one shown at the version address? (its full id, or the first 7 characters or more)
+        shows_build() {
+          page="$(curl -sS -m 10 "$C360_VERSION_URL" || true)"
+          for word in $(printf '%s' "${page:0:20000}" | tr 'A-F' 'a-f' | grep -Eow '[0-9a-f]{7,40}' || true); do
+            case "$sha" in "$word"*) return 0 ;; esac
+          done
+          return 1
+        }
+        if [ -n "$C360_START" ]; then
+          echo "Starting the new build"
+          # Nothing of it may hold this step's output open, or the step would never end.
+          (cd "$root" && exec nohup bash -c "$C360_START") > "$out/start.log" 2>&1 < /dev/null &
+          started=$!
+          trap 'kill "$started" 2>/dev/null || true' EXIT
+          end=$((SECONDS + 300))
+          until curl -sS -o /dev/null -m 5 "$BASE_URL"; do
+            if [ "$SECONDS" -ge "$end" ]; then echo "The build didn't answer at $BASE_URL within 5 minutes."; tail -n 50 "$out/start.log"; exit 1; fi
+            sleep 3
+          done
+        fi
+        if [ -n "$C360_VERSION_URL" ]; then
+          end=$((SECONDS + 300))
+          until shows_build; do
+            if [ "$SECONDS" -ge "$end" ]; then echo "$C360_VERSION_URL never showed this commit within 5 minutes: the tests would run on another build."; exit 1; fi
+            sleep 5
+          done
+        fi
+        cd "$root/$C360_FOLDER"
+        if [ -f package-lock.json ]; then npm ci; else npm install; fi
+        npx playwright install --with-deps
+        code=0
+        PLAYWRIGHT_JUNIT_OUTPUT_NAME="$out/junit.xml" npx playwright test --grep "$C360_GREP" --reporter=line,junit || code=$?
+        if [ -n "$C360_VERSION_URL" ] && ! shows_build; then
+          rm -f "$out/junit.xml"
+          echo "The build at $C360_VERSION_URL changed during the tests, so these results don't count."
+          exit 1
+        fi
+        exit "$code"
+    - name: Keep the results
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: charter360-smoke
+        path: c360-out/junit.xml
+        overwrite: true
+        if-no-files-found: ignore
+        retention-days: 7
+  gate:
+    name: Charter360 gate
+    needs:
+    - tests
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+    - uses: actions/download-artifact@v7
+      continue-on-error: true
+      with:
+        name: charter360-smoke
+        path: c360-out
+    - name: Ask Charter360
+      shell: bash
+      env:
+        C360_URL: https://qe-360-academy-staging.aiqe.pro
+      run: |
+        set -uo pipefail
+        file=c360-out/junit.xml
+        if [ ! -s "$file" ]; then mkdir -p c360-out; echo '<testsuites/>' > "$file"; fi
+        answer="$(mktemp)"
+        code=000
+        for wait in 0 5 15 30 45; do
+          sleep "$wait"
+          if [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
+            C360_ID_TOKEN="$(curl -fsS -m 15 -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$C360_URL" | sed -n 's/.*"value" *: *"\([^"]*\)".*/\1/p')"
+          fi
+          if [ -z "${C360_ID_TOKEN:-}" ]; then echo "No ID token from the pipeline yet."; continue; fi
+          code="$(curl -sS -m 40 -o "$answer" -w '%{http_code}' -X POST "$C360_URL/api/c360/git/gate" -H "Authorization: Bearer $C360_ID_TOKEN" -H "Content-Type: application/xml" --data-binary "@$file")" || code=000
+          case "$code" in 200|400|401|403|404|409|413) break ;; esac
+          echo "Charter360 didn't answer ($code). Trying again."
+        done
+        echo "Charter360 said ($code): $(head -c 2000 "$answer" | tr -d '\r\n')"
+        if [ "$code" = 200 ] && grep -q '"gate":"pass"' "$answer"; then exit 0; fi
+        echo "The deploy stops here: the smoke tests haven't passed in Charter360."
+        exit 1
