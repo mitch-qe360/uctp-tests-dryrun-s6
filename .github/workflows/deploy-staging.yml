@@ -1,0 +1,20 @@
+# The client's own deploy workflow (Charter360 gate test, Dec 21; delete with the repo). Nothing is deployed.
+name: Deploy to staging
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  charter360:
+    uses: ./.github/workflows/charter360-smoke.yml
+    permissions:
+      contents: read
+      id-token: write
+    secrets: inherit
+
+  deploy:
+    needs: [charter360]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Would deploy ${{ github.sha }} to staging now (test only, nothing is deployed)."
