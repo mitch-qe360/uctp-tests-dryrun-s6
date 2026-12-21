@@ -14,7 +14,6 @@ jobs:
     secrets: inherit
 
   deploy:
-    needs: [charter360]
     runs-on: ubuntu-latest
     steps:
       - run: echo "Would deploy ${{ github.sha }} to staging now (test only, nothing is deployed)."
