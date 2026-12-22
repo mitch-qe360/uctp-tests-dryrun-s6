@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  pull_request:          # gate test: a pull request must never pass the gate
 
 jobs:
   charter360:
