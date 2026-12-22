@@ -13,7 +13,8 @@ jobs:
         with:
           node-version: 22
       - name: Root package.json that makes our folder a workspace
-        run: echo '{"private": true, "workspaces": ["charter360-smoke"]}' > package.json
+        run: |
+          echo '{"private": true, "workspaces": ["charter360-smoke"]}' > package.json
       - name: Run the smoke tests
         shell: bash
         env:
