@@ -63,7 +63,12 @@ jobs:
             sleep 5
           done
         fi
-        cd "$root/$C360_FOLDER"
+        # A copy outside the repo: a package.json, .npmrc or node_modules above our folder (a workspace root, say) must not
+        # change what is installed or run (found Dec 22).
+        work="$(mktemp -d)"
+        cp -R "$root/$C360_FOLDER/." "$work/"
+        cd "$work"
+        unset NODE_OPTIONS NODE_PATH
         if [ -f package-lock.json ]; then npm ci; else npm install; fi
         npx playwright install --with-deps
         code=0
