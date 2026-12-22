@@ -92,3 +92,4 @@ uctp-tests/
 
 - Only test `city-treasurer-staging.aiqe.pro`, with your own name-tag.
 - Your repository is public: never put a real password, API key or personal data in it.
+Gate test: a pull request must not pass the Charter360 gate.
